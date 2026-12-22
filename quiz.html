@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الاختبار | التسلسل الهيكلي للذكاء الاصطناعي</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="navbar">
+            <a href="index.html" class="logo">AI Hierarchy</a>
+            <nav>
+                <a href="index.html">الرئيسية</a>
+                <a href="ai-ml.html">AI و ML</a>
+                <a href="dl-genai.html">DL و GenAI</a>
+                <a href="comparison.html" >المقارنة</a>
+                <a href="quiz.html" class="active">الاختبار</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <h2 class="section-title">اختبر معلوماتك</h2>
+        <noscript><p>فعّل JavaScript لتشغيل الاختبار.</p></noscript>
+        <div id="quiz"></div>
+        <p id="result" role="status"></p>
+        <button class="btn" id="check">احسب النتيجة</button>
+        <button class="btn" id="reset">إعادة الاختبار</button>
+    </main>
+
+    <footer>
+        <p>مشروع مادة البرمجة والذكاء الاصطناعي - التسلسل الهيكلي (AI, ML, DL, GenAI)</p>
+        <p>فريق العمل: مارتن أمير، عبدالله محمد، مينا وائل، ياسين طارق</p>
+    </footer>
+<script>
+// كل سؤال: النص، الاختيارات، رقم الإجابة الصحيحة (يبدأ من 0)
+const questions = [
+  ["ما المجال الأوسع بين هذه المفاهيم؟", ["تعلم الآلة","الذكاء الاصطناعي","التعلم العميق"], 1],
+  ["تعلم الآلة هو فرع من:", ["الذكاء الاصطناعي","التعلم العميق","الذكاء الاصطناعي التوليدي"], 0],
+  ["التدريب على بيانات مصنفة يسمى:", ["تعلم غير مشرف","تعلم تعزيزي","تعلم مشرف"], 2],
+  ["تجميع العملاء المتشابهين دون تصنيف مسبق مثال على:", ["التعلم غير المشرف","التعلم المشرف","التعلم التعزيزي"], 0],
+  ["أي نوع يعتمد على المكافأة والعقاب؟", ["المشرف","التعزيزي","غير المشرف"], 1],
+  ["يعتمد التعلم العميق على:", ["قواعد If / Else فقط","جداول البيانات فقط","شبكات عصبية متعددة الطبقات"], 2],
+  ["ما الذي يميز GenAI؟", ["إنشاء محتوى جديد","تخزين البيانات","تسريع الإنترنت"], 0],
+  ["ما الترتيب الصحيح من الأوسع إلى الأضيق؟", ["ML ثم AI ثم DL","AI ثم ML ثم DL","DL ثم ML ثم AI"], 1]
+];
+const box = document.getElementById("quiz");
+const result = document.getElementById("result");
+
+function build() {
+  box.innerHTML = questions.map(([q, options], i) => `
+    <fieldset class="card question">
+      <legend>${i + 1}. ${q}</legend>
+      ${options.map((o, j) => `<label><input type="radio" name="q${i}" value="${j}"> ${o}</label>`).join("")}
+    </fieldset>`).join("");
+  result.textContent = "";
+}
+
+document.getElementById("check").onclick = () => {
+  const answers = questions.map((_, i) => box.querySelector(`input[name="q${i}"]:checked`));
+  if (answers.includes(null)) { result.textContent = "جاوب على كل الأسئلة أولاً."; return; }
+  let score = 0;
+  questions.forEach(([, , correct], i) => {
+    const labels = box.querySelectorAll("fieldset")[i].querySelectorAll("label");
+    labels.forEach(l => l.classList.remove("right", "wrong"));
+    labels[correct].classList.add("right");
+    if (Number(answers[i].value) === correct) score++;
+    else answers[i].parentElement.classList.add("wrong");
+  });
+  box.querySelectorAll("input").forEach(x => x.disabled = true);
+  result.textContent = `نتيجتك: ${score} من ${questions.length}`;
+};
+document.getElementById("reset").onclick = () => { build(); window.scrollTo(0, 0); };
+build();
+</script>
+</body>
+</html>
